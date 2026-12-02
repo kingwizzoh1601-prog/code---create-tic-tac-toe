@@ -1,6 +1,6 @@
 # CODE & CREATE — Tic-Tac-Toe
 
-A collaborative Tic-Tac-Toe game built by the APEX COLLECTIVE team.
+A collaborative Tic-Tac-Toe game built by the CODE & CREATE team.
 
 ## Project structure
 
@@ -57,4 +57,4 @@ Avoid editing the same file at the same time without first coordinating. Do not 
 
 ## Current status
 
-The initial project scaffold is in place. The team can now develop the HTML, styling, and game logic in parallel through separate branches and pull requests.
+The starter project structure is being established. The team can develop, review and improve the game collaboratively through separate branches and pull requests.
