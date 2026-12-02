@@ -1,78 +1,91 @@
-const cells = document.querySelectorAll("[data-cell]");
-const statusMessage = document.querySelector("#game-status");
-const turnIndicator = document.querySelector("#turn-indicator");
-const restartButton = document.querySelector("#restart-button");
+const board = document.getElementById('board');
+const cells = document.querySelectorAll('.cell');
+const turnIndicator = document.getElementById('turn-indicator');
+const gameStatus = document.getElementById('game-status');
+const restartBtn = document.getElementById('restart-btn');
 
-const winningCombinations = [
+let currentPlayer = 'X';
+let gameState = ["", "", "", "", "", "", "", "", ""];
+let gameActive = true;
+
+const winningConditions = [
   [0, 1, 2], [3, 4, 5], [6, 7, 8],
   [0, 3, 6], [1, 4, 7], [2, 5, 8],
   [0, 4, 8], [2, 4, 6]
 ];
 
-let board = Array(9).fill("");
-let currentPlayer = "X";
-let gameIsActive = true;
+function handleCellClick(e) {
+  const cell = e.target;
+  const index = parseInt(cell.getAttribute('data-index'));
 
-function updateTurnDisplay() {
-  turnIndicator.textContent = currentPlayer;
-  turnIndicator.setAttribute("aria-label", `Current player: ${currentPlayer}`);
-}
+  if (gameState[index] !== "" || !gameActive) {
+    return;
+  }
 
-function findWinningCombination() {
-  return winningCombinations.find(([a, b, c]) =>
-    board[a] && board[a] === board[b] && board[a] === board[c]
-  );
-}
-
-function handleCellClick(event) {
-  const cell = event.currentTarget;
-  const cellIndex = Number(cell.dataset.cell);
-  if (!gameIsActive || board[cellIndex] !== "") return;
-
-  board[cellIndex] = currentPlayer;
+  gameState[index] = currentPlayer;
   cell.textContent = currentPlayer;
-  cell.classList.add(currentPlayer === "X" ? "mark-x" : "mark-o");
+  cell.classList.add(currentPlayer === 'X' ? 'mark-x' : 'mark-o');
+  cell.setAttribute('data-value', currentPlayer);
   cell.disabled = true;
-  cell.setAttribute("aria-label", `${cell.getAttribute("aria-label")}, ${currentPlayer}`);
 
-  const winningCombination = findWinningCombination();
-  if (winningCombination) {
-    gameIsActive = false;
-    winningCombination.forEach(index => cells[index].classList.add("winning-cell"));
-    statusMessage.textContent = `Player ${currentPlayer} wins!`;
-    turnIndicator.textContent = currentPlayer;
+  checkResult();
+}
+
+function checkResult() {
+  let roundWon = false;
+  let winningCombo = [];
+
+  for (let i = 0; i < winningConditions.length; i++) {
+    const [a, b, c] = winningConditions[i];
+    if (gameState[a] && gameState[a] === gameState[b] && gameState[a] === gameState[c]) {
+      roundWon = true;
+      winningCombo = [a, b, c];
+      break;
+    }
+  }
+
+  if (roundWon) {
+    gameStatus.textContent = `Player ${currentPlayer} wins!`;
+    gameStatus.classList.add('winner');
+    gameActive = false;
+    winningCombo.forEach(index => {
+      cells[index].classList.add('winning-cell');
+    });
     return;
   }
 
-  if (board.every(value => value !== "")) {
-    gameIsActive = false;
-    statusMessage.textContent = "It's a draw. Well played!";
+  if (!gameState.includes("")) {
+    gameStatus.textContent = "It's a draw!";
+    gameActive = false;
     return;
   }
 
-  currentPlayer = currentPlayer === "X" ? "O" : "X";
-  statusMessage.textContent = `Player ${currentPlayer}'s turn`;
-  updateTurnDisplay();
+  currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+  gameStatus.textContent = `Player ${currentPlayer}'s turn`;
+  
+  if (turnIndicator) {
+    turnIndicator.textContent = currentPlayer === 'X' ? "Your move" : "Their move";
+  }
 }
 
 function restartGame() {
-  board = Array(9).fill("");
-  currentPlayer = "X";
-  gameIsActive = true;
+  currentPlayer = 'X';
+  gameState = ["", "", "", "", "", "", "", "", ""];
+  gameActive = true;
+  gameStatus.textContent = "Player X's turn";
+  gameStatus.classList.remove('winner');
+  
+  if (turnIndicator) {
+    turnIndicator.textContent = "Your move";
+  }
 
-  cells.forEach((cell, index) => {
-    const row = Math.floor(index / 3) + 1;
-    const column = (index % 3) + 1;
+  cells.forEach(cell => {
     cell.textContent = "";
     cell.disabled = false;
-    cell.classList.remove("mark-x", "mark-o", "winning-cell");
-    cell.setAttribute("aria-label", `Row ${row}, column ${column}`);
+    cell.classList.remove('mark-x', 'mark-o', 'winning-cell');
+    cell.removeAttribute('data-value');
   });
-
-  statusMessage.textContent = "Player X's turn";
-  updateTurnDisplay();
 }
 
-cells.forEach(cell => cell.addEventListener("click", handleCellClick));
-restartButton.addEventListener("click", restartGame);
-updateTurnDisplay();
+cells.forEach(cell => cell.addEventListener('click', handleCellClick));
+restartBtn.addEventListener('click', restartGame);
