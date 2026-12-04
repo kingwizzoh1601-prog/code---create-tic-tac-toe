@@ -12,6 +12,10 @@ const winningCombinations = [
 let board = Array(9).fill("");
 let currentPlayer = "X";
 let gameIsActive = true;
+let gameMode = "pvc";
+let computerStrategy = "strategic";
+const humanPlayer = "X";
+const computerPlayer = "O";
 
 function updateTurnDisplay() {
   turnIndicator.textContent = currentPlayer;
@@ -24,28 +28,37 @@ function findWinningCombination() {
   );
 }
 
-function handleCellClick(event) {
-  const cell = event.currentTarget;
-  const cellIndex = Number(cell.dataset.cell);
+function makeMove(cellIndex) {
   if (!gameIsActive || board[cellIndex] !== "") return;
 
   board[cellIndex] = currentPlayer;
+
+  const cell = cells[cellIndex];
   cell.textContent = currentPlayer;
   cell.classList.add(currentPlayer === "X" ? "mark-x" : "mark-o");
   cell.disabled = true;
-  cell.setAttribute("aria-label", `${cell.getAttribute("aria-label")}, ${currentPlayer}`);
 
   const winningCombination = findWinningCombination();
+
   if (winningCombination) {
     gameIsActive = false;
-    winningCombination.forEach(index => cells[index].classList.add("winning-cell"));
-    statusMessage.textContent = `Player ${currentPlayer} wins!`;
+    const computerWon = gameMode === "pvc" && currentPlayer === computerPlayer;
+recordWin(currentPlayer, computerWon);
+
+    winningCombination.forEach(index =>
+      cells[index].classList.add("winning-cell")
+    );
+
+    statusMessage.textContent = computerWon
+  ? "Computer wins!"
+  : `Player ${currentPlayer} wins!`;
     turnIndicator.textContent = currentPlayer;
     return;
   }
 
   if (board.every(value => value !== "")) {
     gameIsActive = false;
+    recordDraw();
     statusMessage.textContent = "It's a draw. Well played!";
     return;
   }
@@ -53,6 +66,19 @@ function handleCellClick(event) {
   currentPlayer = currentPlayer === "X" ? "O" : "X";
   statusMessage.textContent = `Player ${currentPlayer}'s turn`;
   updateTurnDisplay();
+
+  if (gameMode === "pvc" && currentPlayer === computerPlayer) {
+  setTimeout(computerTurn, 600);
+}
+}
+
+function handleCellClick(event) {
+  if (gameMode === "pvc" && currentPlayer === computerPlayer) {
+    return;
+  }
+
+  const cellIndex = Number(event.currentTarget.dataset.cell);
+  makeMove(cellIndex);
 }
 
 function restartGame() {
@@ -76,3 +102,124 @@ function restartGame() {
 cells.forEach(cell => cell.addEventListener("click", handleCellClick));
 restartButton.addEventListener("click", restartGame);
 updateTurnDisplay();
+function getAvailableMoves() {
+  return board
+    .map((cell, index) => cell === "" ? index : null)
+    .filter(index => index !== null);
+}
+
+function getRandomMove() {
+  const availableMoves = getAvailableMoves();
+
+  if (availableMoves.length === 0) {
+    return null;
+  }
+
+  const randomIndex = Math.floor(Math.random() * availableMoves.length);
+
+  return availableMoves[randomIndex];
+}
+function getStrategicMove(computerPlayer = "O") {
+  const human = computerPlayer === "X" ? "O" : "X";
+  const availableMoves = getAvailableMoves();
+
+  function wouldWin(move, player) {
+    const testBoard = [...board];
+    testBoard[move] = player;
+
+    return winningCombinations.some(([a, b, c]) =>
+      testBoard[a] &&
+      testBoard[a] === testBoard[b] &&
+      testBoard[a] === testBoard[c]
+    );
+  }
+
+  // 1. Win if possible
+  for (const move of availableMoves) {
+    if (wouldWin(move, computerPlayer)) return move;
+  }
+
+  // 2. Block the human
+  for (const move of availableMoves) {
+    if (wouldWin(move, human)) return move;
+  }
+
+  // 3. Take centre
+  if (availableMoves.includes(4)) return 4;
+
+  // 4. Take a corner
+  const corners = [0, 2, 6, 8];
+  const availableCorners = corners.filter(move =>
+    availableMoves.includes(move)
+  );
+
+  if (availableCorners.length > 0) {
+    return availableCorners[
+      Math.floor(Math.random() * availableCorners.length)
+    ];
+  }
+
+  return getRandomMove();
+}
+function computerTurn() {
+  if (!gameIsActive || gameMode !== "pvc" || currentPlayer !== computerPlayer) return;
+
+  const computerMove = computerStrategy === "strategic"
+    ? getStrategicMove(computerPlayer)
+    : getRandomMove();
+
+  if (computerMove !== null) {
+    makeMove(computerMove);
+  }
+}
+let statistics = JSON.parse(localStorage.getItem("ticTacToeStats")) || {
+  playerXWins: 0,
+  playerOWins: 0,
+  computerWins: 0,
+  draws: 0,
+  currentStreak: 0,
+  bestStreak: 0,
+lastWinner: null
+};
+
+function saveStatistics() {
+  localStorage.setItem(
+    "ticTacToeStats",
+    JSON.stringify(statistics)
+  );
+}
+
+function recordWin(winner, isComputer = false) {
+  if (isComputer) {
+    statistics.computerWins++;
+  } else if (winner === "X") {
+    statistics.playerXWins++;
+  } else {
+    statistics.playerOWins++;
+  }
+
+  const winnerKey = isComputer ? "computer" : winner;
+
+if (statistics.lastWinner === winnerKey) {
+  statistics.currentStreak++;
+} else {
+  statistics.currentStreak = 1;
+}
+
+statistics.lastWinner = winnerKey;
+
+  if (statistics.currentStreak > statistics.bestStreak) {
+    statistics.bestStreak = statistics.currentStreak;
+  }
+
+  saveStatistics();
+}
+
+function recordDraw() {
+  statistics.draws++;
+  statistics.currentStreak = 0;
+  statistics.lastWinner = null;
+
+  saveStatistics();
+}
+
