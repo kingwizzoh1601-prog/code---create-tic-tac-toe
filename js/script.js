@@ -45,6 +45,7 @@ let computerPlayer = "O";
 let playerOneName = "Player 1";
 let playerTwoName = "Player 2";
 let streakThreshold = 5;
+let computerTimer = null;
 
 
 
@@ -105,9 +106,7 @@ recordWin(currentPlayer, computerWon);
   statusMessage.textContent = `Player ${currentPlayer}'s turn`;
   updateTurnDisplay();
 
-  if (gameMode === "pvc" && currentPlayer === computerPlayer) {
-  setTimeout(computerTurn, 600);
-}
+  scheduleComputerTurn();
 }
 
 function handleCellClick(event) {
@@ -120,6 +119,8 @@ function handleCellClick(event) {
 }
 
 function restartGame() {
+  cancelComputerTurn();
+
   board = Array(9).fill("");
   currentPlayer = humanPlayer;
   gameIsActive = true;
@@ -300,4 +301,28 @@ function getPlayerName(symbol) {
   }
 
   return playerTwoName;
+}
+
+// Cancel any pending computer move
+function cancelComputerTurn() {
+  if (computerTimer !== null) {
+    clearTimeout(computerTimer);
+    computerTimer = null;
+  }
+}
+
+// Schedule the computer's next move
+function scheduleComputerTurn() {
+  cancelComputerTurn();
+
+  if (
+    gameIsActive &&
+    gameMode === "pvc" &&
+    currentPlayer === computerPlayer
+  ) {
+    computerTimer = setTimeout(() => {
+      computerTimer = null;
+      computerTurn();
+    }, 600);
+  }
 }
