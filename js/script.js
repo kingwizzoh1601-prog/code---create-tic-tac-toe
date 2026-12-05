@@ -408,32 +408,133 @@ function getStrategicMove(computerSymbol = computerPlayer) {
 }
 
 // 13. AUTOMATIC DIFFICULTY PROGRESSION
-function getActiveStrategy() {
-  if (computerStrategy !== "auto") return computerStrategy === "strategic" ? "strategic" : "random";
-  // Unlock strategic difficulty after the selected win streak.
-  return statistics.pvc.bestStreak >= streakThreshold ? "strategic" : "random";
+
+// 13. MINIMAX AND AUTOMATIC DIFFICULTY
+// Adapted from Mya's Minimax implementation.
+
+function checkWinner(currentBoard) {
+  const combination = winningCombinations.find(([a, b, c]) =>
+    currentBoard[a] &&
+    currentBoard[a] === currentBoard[b] &&
+    currentBoard[a] === currentBoard[c]
+  );
+  return combination ? currentBoard[combination[0]] : null;
 }
+
+function minimax(currentBoard, depth, isMaximizing, computer) {
+  const human = getOppositeSymbol(computer);
+  const winner = checkWinner(currentBoard);
+
+  if (winner === computer) return 10 - depth;
+  if (winner === human) return depth - 10;
+  if (currentBoard.every(cell => cell !== "")) return 0;
+
+  let bestScore = isMaximizing ? -Infinity : Infinity;
+
+  for (let i = 0; i < 9; i++) {
+    if (currentBoard[i] !== "") continue;
+
+    currentBoard[i] = isMaximizing ? computer : human;
+
+    const score = minimax(
+      currentBoard, depth + 1, !isMaximizing, computer
+    );
+
+    currentBoard[i] = "";
+
+    bestScore = isMaximizing
+      ? Math.max(bestScore, score)
+      : Math.min(bestScore, score);
+  }
+
+  return bestScore;
+}
+
+function getBestMove(computer = computerPlayer) {
+  const testBoard = [...board];
+  let bestScore = -Infinity;
+  let bestMove = null;
+
+  for (const move of getAvailableMoves()) {
+    testBoard[move] = computer;
+    const score = minimax(testBoard, 0, false, computer);
+    testBoard[move] = "";
+
+    if (score > bestScore) {
+      bestScore = score;
+      bestMove = move;
+    }
+  }
+
+  return bestMove;
+}
+
+function getActiveStrategy() {
+  if (computerStrategy !== "auto") {
+    return ["random", "strategic", "hard"].includes(computerStrategy)
+      ? computerStrategy
+      : "random";
+  }
+
+  const bestStreak = statistics.pvc.bestStreak;
+
+  if (bestStreak >= streakThreshold * 2) return "hard";
+  if (bestStreak >= streakThreshold) return "strategic";
+
+  return "random";
+}
+
 function updateDifficultyDisplay() {
   if (!strategyHelp) return;
+
   if (gameMode !== "pvc") {
-    strategyHelp.textContent = "Computer difficulty applies to Player vs Computer mode.";
+    strategyHelp.textContent =
+      "Computer difficulty applies to Player vs Computer mode.";
     return;
   }
+
   const strategy = getActiveStrategy();
+
+  const messages = {
+    random: "Easy: the computer chooses available squares randomly.",
+    strategic: "Medium: the computer prioritizes winning and blocking.",
+    hard: "Hard: the computer uses Minimax to find optimal moves."
+  };
+
+  let message = messages[strategy];
+
   if (computerStrategy === "auto") {
-    strategyHelp.textContent = strategy === "strategic"
-      ? "Strategic difficulty unlocked! The computer is now smarter."
-      : `Win ${streakThreshold} consecutive matches to unlock strategic difficulty.`;
-  } else {
-    strategyHelp.textContent = strategy === "strategic" ? "Strategic mode: the computer prioritizes winning and blocking." : "Random mode: the computer chooses available squares randomly.";
+    if (strategy === "random") {
+      message += ` Reach a ${streakThreshold}-win streak to unlock Medium.`;
+    } else if (strategy === "strategic") {
+      message += ` Reach a ${streakThreshold * 2}-win streak to unlock Hard.`;
+    } else {
+      message += " Maximum difficulty unlocked!";
+    }
   }
+
+  strategyHelp.textContent = message;
 }
+
 function computerTurn() {
-  if (!gameIsActive || gameMode !== "pvc" || currentPlayer !== computerPlayer) return;
+  if (
+    !gameIsActive ||
+    gameMode !== "pvc" ||
+    currentPlayer !== computerPlayer
+  ) return;
+
   const strategy = getActiveStrategy();
-  const computerMove = strategy === "strategic" ? getStrategicMove(computerPlayer) : getRandomMove();
+
+  const computerMove = strategy === "hard"
+    ? getBestMove(computerPlayer)
+    : strategy === "strategic"
+      ? getStrategicMove(computerPlayer)
+      : getRandomMove();
+
   if (computerMove !== null) makeMove(computerMove);
 }
+
+
 
 // 14. GAME LIFECYCLE
 function startGame() {
