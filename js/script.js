@@ -3,6 +3,29 @@ const statusMessage = document.querySelector("#game-status");
 const turnIndicator = document.querySelector("#turn-indicator");
 const restartButton = document.querySelector("#restart-button");
 
+
+// Game setup controls
+const playerOneNameInput = document.querySelector("#player-one-name");
+const playerTwoNameInput = document.querySelector("#player-two-name");
+const playerOneSymbolSelect = document.querySelector("#player-one-symbol");
+const gameModeSelect = document.querySelector("#game-mode");
+const computerStrategySelect = document.querySelector("#computer-strategy");
+const streakThresholdSelect = document.querySelector("#streak-threshold");
+
+// Game action buttons
+const startButton = document.querySelector("#start-button");
+const forfeitButton = document.querySelector("#forfeit-button");
+const stopButton = document.querySelector("#stop-button");
+
+// Statistics elements
+const playerWinsDisplay = document.querySelector("#player-wins");
+const computerWinsDisplay = document.querySelector("#computer-wins");
+const drawCountDisplay = document.querySelector("#draw-count");
+const currentStreakDisplay = document.querySelector("#current-streak");
+const bestStreakDisplay = document.querySelector("#best-streak");
+const matchHistoryDisplay = document.querySelector("#match-history");
+
+
 const winningCombinations = [
   [0, 1, 2], [3, 4, 5], [6, 7, 8],
   [0, 3, 6], [1, 4, 7], [2, 5, 8],
@@ -12,15 +35,33 @@ const winningCombinations = [
 let board = Array(9).fill("");
 let currentPlayer = "X";
 let gameIsActive = true;
-let gameMode = "pvc";
-let computerStrategy = "strategic";
-const humanPlayer = "X";
-const computerPlayer = "O";
+
+let gameMode = "pvp";
+let computerStrategy = "auto";
+
+let humanPlayer = "X";
+let computerPlayer = "O";
+
+let playerOneName = "Player 1";
+let playerTwoName = "Player 2";
+let streakThreshold = 5;
+
+
 
 function updateTurnDisplay() {
+  const playerName = getPlayerName(currentPlayer);
+
   turnIndicator.textContent = currentPlayer;
-  turnIndicator.setAttribute("aria-label", `Current player: ${currentPlayer}`);
+
+  turnIndicator.setAttribute(
+    "aria-label",
+    `Current player: ${playerName}, symbol ${currentPlayer}`
+  );
+
+  statusMessage.textContent =
+    `${playerName}'s turn (${currentPlayer})`;
 }
+
 
 function findWinningCombination() {
   return winningCombinations.find(([a, b, c]) =>
@@ -49,11 +90,8 @@ recordWin(currentPlayer, computerWon);
       cells[index].classList.add("winning-cell")
     );
 
-    statusMessage.textContent = computerWon
-  ? "Computer wins!"
-  : `Player ${currentPlayer} wins!`;
-    turnIndicator.textContent = currentPlayer;
-    return;
+    statusMessage.textContent =
+  `${getPlayerName(currentPlayer)} wins!`;
   }
 
   if (board.every(value => value !== "")) {
@@ -83,7 +121,7 @@ function handleCellClick(event) {
 
 function restartGame() {
   board = Array(9).fill("");
-  currentPlayer = "X";
+  currentPlayer = humanPlayer;
   gameIsActive = true;
 
   cells.forEach((cell, index) => {
@@ -223,3 +261,43 @@ function recordDraw() {
   saveStatistics();
 }
 
+
+// Read the player's selected game settings
+function readGameSettings() {
+  playerOneName = playerOneNameInput.value.trim() || "Player 1";
+
+  playerTwoName = playerTwoNameInput.value.trim() || "Player 2";
+
+  humanPlayer = playerOneSymbolSelect.value;
+
+  computerPlayer = humanPlayer === "X" ? "O" : "X";
+
+  gameMode = gameModeSelect.value;
+
+  computerStrategy = computerStrategySelect.value;
+
+  streakThreshold = Number(streakThresholdSelect.value);
+}
+
+// Start a game using the selected settings
+function startGame() {
+  readGameSettings();
+  restartGame();
+}
+
+// Listen for clicks on the Start Game button
+startButton.addEventListener("click", startGame);
+
+
+// Return the name associated with a game symbol
+function getPlayerName(symbol) {
+  if (symbol === humanPlayer) {
+    return playerOneName;
+  }
+
+  if (gameMode === "pvc") {
+    return "Computer";
+  }
+
+  return playerTwoName;
+}
