@@ -1,33 +1,111 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="A two-player Tic-Tac-Toe game created by CODE & CREATE.">
+  <meta name="description" content="Play Tic-Tac-Toe against a friend or the computer. A CODE & CREATE project.">
   <title>CODE &amp; CREATE | Tic-Tac-Toe</title>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
+<link rel="stylesheet" href="css/style.css">
   <script src="js/script.js" defer></script>
 </head>
 <body>
   <main class="page-shell">
+
     <header class="site-header">
       <p class="eyebrow">A CODE &amp; CREATE PROJECT</p>
       <h1>Tic-Tac-Toe</h1>
-      <p class="intro">A simple two-player game. Take turns, make your move, and get three in a row.</p>
+      <p class="intro">
+        Challenge a friend or take on the computer.
+        Think. Code. Create.
+      </p>
     </header>
 
+    <!-- Player setup -->
+    <section class="setup-panel" aria-labelledby="setup-heading">
+      <h2 id="setup-heading">Game setup</h2>
+
+      <div class="setup-grid">
+        <div class="form-field">
+          <label for="player-one-name">Player 1 name</label>
+          <input id="player-one-name" type="text"
+                 maxlength="20" value="Player 1"
+                 autocomplete="off">
+        </div>
+
+        <div class="form-field">
+          <label for="player-two-name">Player 2 name</label>
+          <input id="player-two-name" type="text"
+                 maxlength="20" value="Player 2"
+                 autocomplete="off">
+        </div>
+
+        <div class="form-field">
+          <label for="player-one-symbol">Player 1 symbol</label>
+          <select id="player-one-symbol">
+            <option value="X">X</option>
+            <option value="O">O</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="game-mode">Game mode</label>
+          <select id="game-mode">
+            <option value="pvp">Player vs Player</option>
+            <option value="pvc">Player vs Computer</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="computer-strategy">Computer strategy</label>
+          <select id="computer-strategy" name="computer-strategy">
+  <option value="auto" selected>Automatic progression</option>
+  <option value="random">Easy — Random</option>
+  <option value="strategic">Medium — Strategic</option>
+  <option value="hard">Hard — Minimax</option>
+</select>
+        </div>
+
+        <div class="form-field">
+          <label for="streak-threshold">Difficulty increases after</label>
+          <select id="streak-threshold">
+            <option value="3">3 consecutive wins</option>
+            <option value="5" selected>5 consecutive wins</option>
+            <option value="7">7 consecutive wins</option>
+          </select>
+        </div>
+      </div>
+
+      <p class="setup-note" id="strategy-help">
+        Automatic mode starts with random computer moves
+        and becomes more challenging after your win streak
+        reaches the selected threshold.
+      </p>
+
+      <button id="start-button" type="button">
+        Start game
+      </button>
+    </section>
+
+    <!-- Game -->
     <section class="game-panel" aria-labelledby="game-heading">
       <div class="panel-top">
         <div>
           <p class="eyebrow">THE CLASSIC GAME</p>
-          <h2 id="game-heading">Your move</h2>
+          <h2 id="game-heading">Game arena</h2>
         </div>
-        <span class="turn-indicator" id="turn-indicator" aria-label="Current player">X</span>
+        <span class="turn-indicator" id="turn-indicator"
+              aria-label="Current player">X</span>
       </div>
 
-      <p class="game-status" id="game-status" role="status" aria-live="polite">Player X's turn</p>
+      <p class="game-status" id="game-status"
+         role="status" aria-live="polite">
+        Player X's turn
+      </p>
 
-      <div class="game-board" id="game-board" role="group" aria-label="Tic-Tac-Toe board">
+      <div class="game-board" id="game-board"
+           role="group" aria-label="Tic-Tac-Toe board">
         <button class="cell" type="button" data-cell="0" aria-label="Row 1, column 1"></button>
         <button class="cell" type="button" data-cell="1" aria-label="Row 1, column 2"></button>
         <button class="cell" type="button" data-cell="2" aria-label="Row 1, column 3"></button>
@@ -39,12 +117,65 @@
         <button class="cell" type="button" data-cell="8" aria-label="Row 3, column 3"></button>
       </div>
 
-      <button class="restart-button" id="restart-button" type="button">Restart game</button>
+      <div class="game-actions">
+        <button id="restart-button" class="restart-button" type="button">
+          Restart game
+        </button>
+        <button id="forfeit-button" type="button">
+          Forfeit
+        </button>
+        <button id="stop-button" type="button">
+          Stop game
+        </button>
+      </div>
+    </section>
+
+    <!-- Statistics -->
+    <section class="statistics-panel" id="statistics-panel"
+             aria-labelledby="statistics-heading">
+      <h2 id="statistics-heading">Game statistics</h2>
+
+      <div class="statistics-grid">
+        <div class="stat-item">
+          <span class="stat-label">Player wins</span>
+          <strong id="player-wins">0</strong>
+        </div>
+
+        <div class="stat-item">
+          <span class="stat-label">Computer wins</span>
+          <strong id="computer-wins">0</strong>
+        </div>
+
+        <div class="stat-item">
+          <span class="stat-label">Draws</span>
+          <strong id="draw-count">0</strong>
+        </div>
+
+        <div class="stat-item">
+          <span class="stat-label">Current streak</span>
+          <strong id="current-streak">0</strong>
+        </div>
+
+        <div class="stat-item">
+          <span class="stat-label">Best streak</span>
+          <strong id="best-streak">0</strong>
+        </div>
+      </div>
+
+      <h3>Match history</h3>
+      <ol id="match-history" aria-label="Recent match results">
+        <li>No matches recorded yet.</li>
+      </ol>
     </section>
 
     <footer class="site-footer">
-      <p>Built with teamwork by <strong>CODE &amp; CREATE</strong>.</p>
+      <p>
+        Built with teamwork by
+        <strong>CODE &amp; CREATE</strong>.
+      </p>
+      <p>Think. Code. Create.</p>
     </footer>
+
   </main>
 </body>
 </html>
