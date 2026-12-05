@@ -92,7 +92,7 @@ The team used feature branches, meaningful commits and pull requests to develop 
 
 [Source repository](https://github.com/kingwizzoh1601-prog/code---create-tic-tac-toe)
 
-Live demo: GitHub Pages deployment pending verification.
+**Live game:** [Play CODE & CREATE Tic-Tac-Toe](https://kingwizzoh1601-prog.github.io/code---create-tic-tac-toe/)
 
 After merging the release into main, configure Settings → Pages → Deploy from a branch → main → /(root).
 
