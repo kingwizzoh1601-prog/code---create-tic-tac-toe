@@ -318,3 +318,49 @@ button {
     font-size: 2rem;
   }
 }
+/* CODE & CREATE: final interface refinements. Append to existing style.css. */
+.game-panel .panel-top {
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+}
+.game-panel .panel-top h2 { border-bottom: 0; padding-bottom: 0; }
+.turn-indicator { padding: 0; flex-shrink: 0; }
+.game-status { font-size: 1.15rem; font-weight: 600; overflow-wrap: anywhere; }
+.game-status.round-result { font-size: clamp(1.3rem, 4vw, 1.8rem); color: var(--gold-hover); font-weight: 800; }
+.game-actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.game-actions button {
+  width: 100%; margin: 0; min-height: 48px;
+  padding: 10px 8px; font-size: .9rem; line-height: 1.3;
+}
+.game-actions button:disabled, .form-field :disabled {
+  opacity: .48; cursor: not-allowed; box-shadow: none;
+}
+.game-actions button:disabled:hover { background: transparent; color: var(--gold-primary); }
+.cell:disabled:not(.mark-x):not(.mark-o) { opacity: .55; cursor: default; }
+.cell:disabled:hover { background: rgba(0,0,0,.4); border-color: var(--gold-dark); }
+.cell.winning-cell, .cell.winning-cell:disabled:hover {
+  background: rgba(212,175,55,.16); border-color: var(--gold-primary);
+  animation: winning-pulse .65s ease-in-out 2;
+}
+@keyframes winning-pulse {
+  50% { box-shadow: 0 0 18px rgba(212,175,55,.45); }
+}
+.statistics-panel h3 { margin: 1.25rem 0 .65rem; color: var(--gold-primary); }
+#match-history { padding-left: 1.5rem; max-height: 18rem; overflow-y: auto; }
+#match-history li { padding: .65rem .25rem; border-bottom: 1px solid var(--glass-border); overflow-wrap: anywhere; font-size: .9rem; }
+#match-history li:last-child { border-bottom: 0; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--gold-hover); outline-offset: 3px; }
+@media (max-width: 600px) {
+  .game-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .setup-grid, .statistics-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cell.winning-cell { animation: none; }
+}
