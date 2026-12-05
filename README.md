@@ -1,268 +1,111 @@
-
 # CODE & CREATE | Tic-Tac-Toe
 
-> Think. Code. Create.
+> **Think. Code. Create.** — BL4L Milestone 1 Capstone
 
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
-![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)
-![Status](https://img.shields.io/badge/Status-In%20Development-orange?style=for-the-badge)
 
-## Project Overview
+## Overview
 
-CODE & CREATE Tic-Tac-Toe is a collaborative web-based
-game developed as part of the BL4L Milestone 1 Capstone
-Project.
+A collaborative, responsive browser game combining classic Tic-Tac-Toe with a black-and-gold glassmorphism interface, computer intelligence and persistent statistics. Built with vanilla JavaScript, HTML and CSS to demonstrate DOM manipulation, algorithms, accessibility and Git collaboration.
 
-The project transforms the classic Tic-Tac-Toe game into
-a modern, interactive and accessible web application,
-with a black-and-gold glassmorphism design.
+## Features
 
-It demonstrates our understanding of frontend web
-development, JavaScript programming, DOM manipulation,
-version control, teamwork and software deployment.
+- Local Player vs Player (PvP) and Player vs Computer (PvC).
+- Custom player names and X/O selection.
+- Standard 3 × 3 board, win and draw detection, occupied-cell protection and winning animations.
+- Start, restart, stop and forfeit controls without refreshing.
+- Alternating starting players on restarted rounds.
+- Easy, Medium, Hard and automatic computer difficulty.
+- Separate PvP and PvC statistics, current and best Player 1 win streaks, and the latest 30 match records across both modes.
+- Persistent settings, statistics, history and sound preference using localStorage.
+- Responsive design, optional sound effects, keyboard controls and custom favicon.
 
-## Project Objectives
+## How to play
 
-- Apply HTML, CSS and JavaScript in a practical project.
-- Develop an interactive and responsive web application.
-- Implement game logic and computer decision-making.
-- Use localStorage to preserve game data.
-- Apply web accessibility principles.
-- Collaborate using Git branches and pull requests.
-- Develop professional documentation and deployment skills.
+1. Enter player names and select Player 1's symbol.
+2. Choose PvP or PvC. In PvC, select a computer strategy.
+3. Click **Start game** to apply settings.
+4. Place marks in empty squares. Three matching marks in a row, column or diagonal win; a full board without a winner is a draw.
+5. Restart for another round, forfeit to concede, or stop to end an unfinished round without recording a loss.
+6. Review statistics and match history below the board.
 
-## Features and Development Status
+## Computer intelligence
 
-### Completed
+| Strategy | Behaviour |
+| --- | --- |
+| Easy — Random | Randomly selects an available square. |
+| Medium — Strategic | Prioritizes immediate wins, blocks threats, then prefers the centre and corners. |
+| Hard — Minimax | Searches future legal moves and chooses the best-scoring outcome. |
+| Automatic | Uses the saved best human PvC win streak to determine difficulty. |
 
-- Semantic HTML page structure.
-- Standard 3 x 3 game board.
-- Basic two-player gameplay.
-- Turn indicators.
-- Win and draw detection.
-- Winning-cell highlighting.
-- Basic game restart functionality.
-- Accessible game setup interface.
-- Game mode and difficulty selection interface.
-- Statistics and match history interface.
+Automatic mode unlocks Medium at the selected threshold (3, 5 or 7 consecutive wins), and Hard at twice that threshold. For example, a threshold of 5 unlocks Medium at 5 and Hard at 10. Manual selection bypasses progression.
 
-### Under Integration
+Minimax recursively evaluates winning, losing and drawing positions, assuming optimal opponent responses. The search uses a temporary board to avoid modifying the live game state.
 
-- Custom player names and symbol selection.
-- Player vs Player (PvP) mode selection.
-- Player vs Computer (PvC) mode selection.
-- Random computer opponent.
-- Strategic computer opponent.
-- Automatic difficulty progression.
-- Alternating starting players.
-- Start, stop and forfeit functionality.
-- Persistent player statistics.
-- Persistent match history.
-- Black-and-gold glassmorphism styling.
-- Responsive interface and visual animations.
+## Technologies
 
-## How to Play
+HTML5, CSS3, vanilla JavaScript, Web Audio API, localStorage, Git and GitHub. No framework, package installation or backend is required.
 
-1. Open the game in your browser.
-2. Configure your player settings.
-3. Choose your preferred game mode.
-4. Select the computer strategy if playing against
-   the computer.
-5. Start the game.
-6. Take turns placing symbols in empty cells.
-7. Get three matching symbols in a row, column or
-   diagonal to win.
-8. If all nine cells are occupied without a winner,
-   the game ends in a draw.
-9. Start another round when ready.
-
-Note: The expanded controls are currently being
-integrated and may not all be functional yet.
-
-## Game Modes
-
-### Player vs Player (PvP)
-
-Two players compete on the same device, taking turns
-placing their symbols on the board.
-
-### Player vs Computer (PvC)
-
-A human player competes against a computer opponent.
-
-The planned computer strategies are:
-
-| Strategy | Description |
-|----------|-------------|
-| Random | Selects an available cell randomly. |
-| Strategic | Prioritizes winning, blocking and advantageous moves. |
-| Automatic | Increases difficulty after a selected human win streak. |
-
-## Technologies Used
-
-| Technology | Purpose |
-|------------|---------|
-| HTML5 | Semantic structure and accessibility |
-| CSS3 | Styling, responsiveness and animations |
-| JavaScript | Game logic and DOM manipulation |
-| localStorage | Persistent game data |
-| Git | Version control |
-| GitHub | Collaboration and source code management |
-| GitHub Pages | Planned web deployment |
-| VS Code | Development environment |
-
-## Project Structure
+## Project structure
 
 ```text
 code---create-tic-tac-toe/
 ├── index.html
-├── css/
-│   └── style.css
-├── js/
-│   └── script.js
-├── assets/
-│   └── images/
-│       └── .gitkeep
+├── css/style.css
+├── js/script.js
+├── assets/images/favicon.svg
 ├── .gitignore
 └── README.md
 ```
 
-## Getting Started
-
-No frameworks, external dependencies or package
-installations are required.
-
-### Clone the Repository
+## Run locally
 
 ```bash
 git clone https://github.com/kingwizzoh1601-prog/code---create-tic-tac-toe.git
-```
-
-### Navigate to the Project
-
-```bash
 cd code---create-tic-tac-toe
+python3 -m http.server 8000
 ```
 
-### Open in VS Code
+Open http://localhost:8000/ in your browser. Press Ctrl+C to stop the server.
 
-```bash
-code .
-```
+## Accessibility and testing
 
-### Run the Application
+Semantic HTML, labelled controls, descriptive board-cell labels, live game status, visible keyboard focus and reduced-motion support are included.
 
-Open index.html in your browser or use the VS Code
-Live Server extension.
+All 13 locally reported release checks passed: Easy, Medium and Hard gameplay; computer play as X and O; alternating starters; automatic difficulty progression; winner and draw announcements; persistent statistics and history; sound; stop and forfeit; responsive mobile layout; keyboard navigation; and no observed JavaScript runtime errors.
 
-On macOS:
+These are manual release checks, not an independent accessibility audit or automated CI certification.
 
-```bash
-open index.html
-```
+## Team members and contributions
 
-For the most consistent browser storage behavior,
-use a local development server.
+| Team member | Role and contribution |
+| --- | --- |
+| **Williamson Wafula Wechuli** | Team leader, HTML structure, coordination, integration, documentation and testing. |
+| **Babirye Shellah** | CSS development, black-and-gold glassmorphism, responsive layout and visual design. |
+| **Mya Orina** | JavaScript game logic, computer strategies, Minimax algorithm and statistics foundations. |
 
-## Accessibility
+The team used feature branches, meaningful commits and pull requests to develop and integrate the application.
 
-The project incorporates accessibility features such as:
+## Deployment
 
-- Semantic HTML elements.
-- Descriptive form labels.
-- Keyboard-accessible buttons.
-- ARIA labels for game board cells.
-- Live announcements for game status.
-- Visible keyboard focus indicators.
+[Source repository](https://github.com/kingwizzoh1601-prog/code---create-tic-tac-toe)
 
-Final accessibility testing will be completed before
-deployment.
+Live demo: GitHub Pages deployment pending verification.
 
-## Team Members and Contributions
+After merging the release into main, configure Settings → Pages → Deploy from a branch → main → /(root).
 
-### CODE & CREATE
+## Data and privacy
 
-| Team Member | Role | Responsibilities |
-|-------------|------|------------------|
-| Williamson Wafula Wechuli | Team Leader and HTML Developer | Coordination, HTML structure, documentation, integration and deployment |
-| Babirye Shellah | CSS Developer | Visual design, glassmorphism styling, animations and responsive layout |
-| Mya | JavaScript Developer | Game logic, computer opponent, statistics, localStorage and functionality testing |
+Settings and match records are stored locally in the browser. Statistics are associated with player slots rather than individual accounts. Clearing browser storage or changing browsers may reset the saved data.
 
-All team members participate in reviewing, testing
-and improving the final application.
+## Future improvements
 
-## Collaboration Workflow
-
-The team follows a feature-branch Git workflow.
-
-| Branch | Purpose |
-|--------|---------|
-| main | Stable project version |
-| feature/css-improvements | CSS and visual design |
-| feature/mya-game-logic | JavaScript functionality |
-| feature/game-integration | Combined development and testing |
-
-Our collaboration process involves:
-
-1. Creating focused feature branches.
-2. Developing assigned project components.
-3. Writing meaningful commit messages.
-4. Opening pull requests.
-5. Reviewing contributions.
-6. Integrating compatible changes.
-7. Testing before merging into main.
-
-## Testing
-
-The final application will be tested for:
-
-- Horizontal, vertical and diagonal wins.
-- Draw detection.
-- Prevention of invalid moves.
-- Player and computer turn management.
-- Computer strategy selection.
-- Automatic difficulty progression.
-- Game restart, stop and forfeit behavior.
-- Persistent statistics and match history.
-- Desktop and mobile responsiveness.
-- Keyboard navigation and accessibility.
-
-## Live Demo
-
-Deployment is pending final integration and testing.
-
-The live application link will be added here after
-successful deployment using GitHub Pages.
-
-## Screenshots
-
-Final application screenshots will be added after
-the visual design and functionality are completed.
-
-## Future Improvements
-
-Possible future enhancements include:
-
-- Online multiplayer.
-- Additional board sizes.
-- Custom themes.
-- Sound effects.
-- Advanced computer intelligence.
-- Global leaderboards.
+Online multiplayer, additional themes, expanded analytics and installable progressive web app support.
 
 ## Acknowledgements
 
-This project was developed as part of the BL4L
-Milestone 1 Capstone learning experience.
+Developed for the BL4L Milestone 1 Capstone, with appreciation for the learning resources and collaborative contributions of the team.
 
-We appreciate the guidance, learning resources and
-collaborative opportunities provided throughout
-the program.
-
----
-
-Built collaboratively by CODE & CREATE.
-
-**Think. Code. Create.**
+**CODE & CREATE — Think. Code. Create.**
